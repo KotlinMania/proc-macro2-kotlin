@@ -1,5 +1,4 @@
 [versions]
-androidxTestRunner = "1.7.0"
 kotlin = "2.4.21"
 coroutines = "1.11.0"
 serialization = "1.11.0"
@@ -10,10 +9,8 @@ detekt = "2.0.0-alpha.6"
 ktlint = "14.2.0"
 ktlintEngine = "1.8.0"
 kotlinxBenchmark = "0.5.0"
-unicodeIdent = "0.1.1"
-rustcLiteralEscaper = "0.1.0"
-procMacro = "0.1.5"
-quote = "0.2.5"
+
+androidxTestRunner = "1.7.0"
 
 [plugins]
 android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "androidKmp" }
@@ -26,26 +23,17 @@ detekt = { id = "dev.detekt", version.ref = "detekt" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 
 [libraries]
-androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "collectionsImmutable" }
 kotlinx-benchmark-runtime = { module = "org.jetbrains.kotlinx:kotlinx-benchmark-runtime", version.ref = "kotlinxBenchmark" }
-unicode-ident-kotlin = { module = "io.github.kotlinmania:unicode-ident-kotlin", version.ref = "unicodeIdent" }
-rustc-literal-escaper-kotlin = { module = "io.github.kotlinmania:rustc-literal-escaper-kotlin", version.ref = "rustcLiteralEscaper" }
-proc-macro-kotlin = { module = "io.github.kotlinmania:proc-macro-kotlin", version.ref = "procMacro" }
-quote-kotlin = { module = "io.github.kotlinmania:quote-kotlin", version.ref = "quote" }
+
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
 
 [bundles]
-proc-macro2-commonMain = [
-  "unicode-ident-kotlin",
-]
-proc-macro2-commonMainApi = [
-  "proc-macro-kotlin",
-  "rustc-literal-escaper-kotlin",
-]
-proc-macro2-commonTest = [
-  "quote-kotlin",
+template-commonMain = [
+  "kotlinx-coroutines-core",
+  "collections-immutable",
 ]
