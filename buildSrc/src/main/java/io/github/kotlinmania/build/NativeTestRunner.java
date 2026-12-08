@@ -298,7 +298,6 @@ public final class NativeTestRunner {
         }
         String script = """
                 set -u
-                target=@TARGET@
                 binary=@BINARY@
                 temporary=@TEMPORARY@
                 working=@WORKING@
@@ -307,22 +306,15 @@ public final class NativeTestRunner {
                 validation_hash=${validation_hash%% *}
                 [ "$validation_hash" = '@HASH@' ] || { printf '%s\\n' 'Shared binary hash mismatch' >&2; exit 1; }
                 [ -d "$temporary" ] || { printf '%s\\n' 'Project temporary directory is unavailable' >&2; exit 1; }
-                guest_arch=$(uname -m)
                 printf 'BINARY_SHA256=%s\\n' "$validation_hash"
-                printf 'GUEST_OS=Linux\\nGUEST_ARCH=%s\\n' "$guest_arch"
+                printf 'GUEST_OS=Linux\\nGUEST_ARCH=%s\\n' "$(uname -m)"
                 cd "$working" || exit 1
                 export TMPDIR="$temporary" TMP="$temporary" TEMP="$temporary"
-                if [ "$target" = linuxX64 ] && [ "$guest_arch" != x86_64 ] && [ "$guest_arch" != amd64 ]; then
-                  command -v qemu-x86_64 >/dev/null 2>&1 || { printf '%s\\n' 'qemu-x86_64 is required to execute linuxX64 on a non-x86_64 Linux guest' >&2; exit 1; }
-                  timeout --signal=TERM --kill-after=5s @TIMEOUT_S@s qemu-x86_64 "$binary" --ktest_logger=GTEST
-                else
-                  timeout --signal=TERM --kill-after=5s @TIMEOUT_S@s "$binary" --ktest_logger=GTEST
-                fi
+                timeout --signal=TERM --kill-after=5s @TIMEOUT_S@s "$binary" --ktest_logger=GTEST
                 test_exit=$?
                 printf 'GUEST_TEST_EXIT=%s\\n' "$test_exit"
                 exit "$test_exit"
                 """.replace("@HASH@", digest)
-                .replace("@TARGET@", shellQuote(target))
                 .replace("@TIMEOUT_S@", Integer.toString(timeoutSeconds))
                 .replace("@BINARY@", shellQuote(binary))
                 .replace("@TEMPORARY@", shellQuote(temporaryDirectory))
