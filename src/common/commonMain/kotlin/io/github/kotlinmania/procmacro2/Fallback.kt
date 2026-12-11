@@ -15,10 +15,9 @@
  */
 package io.github.kotlinmania.procmacro2
 
+import io.github.kotlinmania.rustlang.core.char.RustChar
 import io.github.kotlinmania.unicodeident.isXidContinue
-import io.github.kotlinmania.unicodeident.isXidContinueCodePoint
 import io.github.kotlinmania.unicodeident.isXidStart
-import io.github.kotlinmania.unicodeident.isXidStartCodePoint
 import kotlin.native.concurrent.ThreadLocal
 
 /**
@@ -484,17 +483,19 @@ internal class FallbackIdent private constructor(
     override fun hashCode(): Int = 31 * sym.hashCode() + raw.hashCode()
 }
 
-internal fun isIdentStart(c: Char): Boolean = c == '_' || isXidStart(c)
+internal fun isIdentStart(c: Char): Boolean =
+    c == '_' || (RustChar.fromU32(c.code.toUInt())?.let { isXidStart(it) } ?: false)
 
-internal fun isIdentContinue(c: Char): Boolean = isXidContinue(c)
+internal fun isIdentContinue(c: Char): Boolean =
+    RustChar.fromU32(c.code.toUInt())?.let { isXidContinue(it) } ?: false
 
 // Rust char is a Unicode scalar, not a UTF-16 code unit. Both the tokenizer and
 // constructor use the existing unicode-ident tables for the complete scalar.
 internal fun isIdentStartCodePoint(codePoint: Int): Boolean =
-    codePoint == '_'.code || isXidStartCodePoint(codePoint)
+    codePoint == '_'.code || (RustChar.fromU32(codePoint.toUInt())?.let { isXidStart(it) } ?: false)
 
 internal fun isIdentContinueCodePoint(codePoint: Int): Boolean =
-    isXidContinueCodePoint(codePoint)
+    RustChar.fromU32(codePoint.toUInt())?.let { isXidContinue(it) } ?: false
 
 // Decodes the Unicode scalar at [index] (combining a surrogate pair into a single
 // code point); returns the scalar paired with the number of UTF-16 code units it
